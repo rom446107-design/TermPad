@@ -10,6 +10,8 @@ installer/obj/
 installer/publish/
 installer/payload/
 installer/payload.zip
+installer-msi/bin/
+installer-msi/obj/
 
 # IDE
 .vs/

@@ -20,20 +20,25 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Build installer
+      - name: Build installers
         shell: pwsh
         run: |
           $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0-dev' }
           ./build.ps1 -Version $version
+          ./build-msi.ps1 -Version $version -SkipAppBuild
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: TermpadSetup
-          path: dist/TermpadSetup.exe
+          path: |
+            dist/TermpadSetup.exe
+            dist/TermpadSetup.msi
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: dist/TermpadSetup.exe
+          files: |
+            dist/TermpadSetup.exe
+            dist/TermpadSetup.msi
           generate_release_notes: true

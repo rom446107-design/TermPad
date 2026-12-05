@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Termpad"
+           Manufacturer="Roman"
+           Version="$(var.Version)"
+           UpgradeCode="45BE3775-A1BD-476B-AF1F-D184EF99FC88"
+           Scope="perUser"
+           Compressed="yes"
+           InstallerVersion="500">
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="РЈСЃС‚Р°РЅРѕРІР»РµРЅР° Р±РѕР»РµРµ РЅРѕРІР°СЏ РІРµСЂСЃРёСЏ Termpad." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/rom446107-design/TermPad" />
+    <Property Id="ALLUSERS" Value="2" />
+    <Property Id="MSIINSTALLPERUSER" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Termpad">
+          <Directory Id="BinFolder" Name="bin" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="MainFeature" Title="Termpad" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="TermWrapper" />
+      <ComponentRef Id="NnWrapper" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="UserPath" />
+      <ComponentRef Id="ProgramsFolderCleanup" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="EAB3E198-1294-4F2A-AF56-D3D3B918F449">
+        <File Id="TermpadExe"
+              Source="$(var.PayloadDir)\Termpad.exe" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Termpad\Components"
+                       Name="MainExecutable"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="BinFolder">
+      <Component Id="TermWrapper" Guid="4523D251-C3B1-41E9-8116-125CA2961522">
+        <File Id="TermCmd" Source="$(var.WrapperDir)\term.cmd" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Termpad\Components"
+                       Name="TermWrapper"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+        <RemoveFolder Id="RemoveBinFolder" Directory="BinFolder" On="uninstall" />
+      </Component>
+      <Component Id="NnWrapper" Guid="8BFB6965-7E3D-4549-8DF7-C6E54D63B0CB">
+        <File Id="NnCmd" Source="$(var.WrapperDir)\nn.cmd" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Termpad\Components"
+                       Name="NnWrapper"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ProgramsFolder">
+      <Component Id="ProgramsFolderCleanup" Guid="*">
+        <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Termpad"
+                       Name="ProgramsFolder"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut Id="TermpadStartMenu"
+                  Name="Termpad"
+                  Target="[INSTALLFOLDER]Termpad.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Termpad"
+                       Name="StartMenu"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="UserPath" Guid="*">
+        <Environment Id="UserPathEntry"
+                     Name="PATH"
+                     Value="[BinFolder]"
+                     Part="last"
+                     Action="set"
+                     System="no" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Termpad"
+                       Name="Path"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

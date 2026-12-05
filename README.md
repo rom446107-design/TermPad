@@ -14,7 +14,7 @@
 
 ## Установка
 
-Скачайте `TermpadSetup.exe` из раздела [Releases](../../releases) и запустите.
+Скачайте `TermpadSetup.exe` или `TermpadSetup.msi` из раздела [Releases](../../releases) и запустите.
 
 Установщик (для текущего пользователя, без прав администратора):
 
@@ -42,6 +42,21 @@ term file.txt
 | `--no-shortcut` | не создавать ярлык |
 | `--no-registry` | не регистрировать удаление |
 | `--uninstall` | удалить редактор |
+
+### MSI
+
+`TermpadSetup.msi` ставит то же приложение для текущего пользователя, без прав администратора: `%LOCALAPPDATA%\Programs\Termpad`, `PATH`, ярлык в меню «Пуск» и запись в «Параметры → Приложения».
+
+```powershell
+msiexec /i TermpadSetup.msi
+msiexec /i TermpadSetup.msi /qn
+```
+
+Тихое удаление:
+
+```powershell
+msiexec /x TermpadSetup.msi /qn
+```
 
 ## Настройки
 
@@ -107,6 +122,14 @@ term file.txt
 
 Скрипт публикует self-contained приложение, упаковывает его в `installer\payload.zip` и собирает установщик в `dist\TermpadSetup.exe`.
 
+MSI-пакет:
+
+```powershell
+.\build-msi.ps1 -Version 1.4.2
+```
+
+Скрипт вызывает `build.ps1`, затем собирает `dist\TermpadSetup.msi` через WiX (SDK подтягивается из NuGet автоматически). Если payload уже собран, добавьте `-SkipAppBuild`.
+
 Параметры:
 
 ```powershell
@@ -122,10 +145,10 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub Actions соберёт установщик и прикрепит его к релизу автоматически. Вручную:
+GitHub Actions соберёт `TermpadSetup.exe` и `TermpadSetup.msi` и прикрепит их к релизу автоматически. Вручную:
 
 ```powershell
-gh release create v1.0.0 .\dist\TermpadSetup.exe --generate-notes
+gh release create v1.0.0 .\dist\TermpadSetup.exe .\dist\TermpadSetup.msi --generate-notes
 ```
 
 ## Удаление
@@ -134,6 +157,7 @@ gh release create v1.0.0 .\dist\TermpadSetup.exe --generate-notes
 
 ```powershell
 TermpadSetup.exe --uninstall
+msiexec /x TermpadSetup.msi /qn
 ```
 
 ## Лицензия
